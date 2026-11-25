@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BGMI Points Table</title>
+<style>
+:root{--bg:#0e1014;--panel:#171a21;--panel2:#1e222b;--line:#2a2f3a;--text:#e9ecf1;--muted:#8b93a3;--accent:#f5a524;--accent-ink:#1a1204;--good:#3ecf8e;--bad:#ff5c5c;--gold:#f5c542;--silver:#c9d1dc;--bronze:#d08a4f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh}
+.app{max-width:1100px;margin:0 auto;padding:16px}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{flex:none;width:42px;height:42px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:900;font-size:22px}
+.brand h1{margin:0;font-size:20px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand small{color:var(--muted);display:block;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:8px 12px;border-radius:8px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#3d4453}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--bad)}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{background:none;border:0;color:var(--muted);padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.on{color:var(--text);border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:8px}
+.row h2{margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.grid2 .card{margin:0}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between;margin-bottom:12px}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;color:var(--muted);font-size:13px;margin-bottom:4px}
+input,select,textarea{background:#0f1218;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+select{width:auto}
+.field.small{width:150px;margin:0}
+.teamlist{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px;max-height:420px;overflow:auto}
+.teamlist li{display:flex;gap:8px;align-items:center}
+.ix{width:26px;text-align:right;color:var(--muted);font-size:13px;flex:none;padding-top:9px}
+.teamlist{gap:10px}
+.teamlist li{align-items:flex-start}
+.tcol{flex:1;display:grid;gap:4px;min-width:0}
+.tcol input.pl{font-size:13px;padding:6px 10px;color:#c3c9d4}
+.pks{display:flex;flex-wrap:wrap;gap:6px;min-width:260px}
+.pk{display:flex;align-items:center;background:#0f1218;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.pk span{font-size:12px;color:var(--muted);padding:0 8px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk input{width:50px;border:0;border-left:1px solid var(--line);border-radius:0;text-align:center;padding:6px 4px}
+.pk:focus-within{border-color:var(--accent)}
+.pk:focus-within span{color:var(--text)}
+td.tk{font-weight:700;font-size:16px}
+.mvp{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(245,165,36,.2),rgba(245,165,36,.04));border:1px solid rgba(245,165,36,.45);border-radius:12px;padding:14px 18px;margin-bottom:16px}
+.mvp-ic{font-size:32px;line-height:1}
+.mvp-who{flex:1;min-width:180px}
+.mvp-l{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:800}
+.mvp-n{font-size:22px;font-weight:900;line-height:1.25}
+.mvp-n small{font-size:14px;color:var(--muted);font-weight:600;margin-left:4px}
+.mvp-s{text-align:center;min-width:64px}
+.mvp-s b{display:block;font-size:26px;color:var(--accent);line-height:1.1}
+.mvp-s span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.icon{flex:none;background:none;border:1px solid var(--line);color:var(--muted);width:36px;height:36px;border-radius:8px;cursor:pointer;font:inherit}
+.icon:hover{color:var(--bad);border-color:var(--bad)}
+.ptsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin:14px 0 4px}
+.ptsgrid label span{display:block;font-size:12px;color:var(--muted)}
+.ptsgrid input{text-align:center;padding:6px}
+.pill{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:12px;padding:1px 8px;border-radius:99px}
+.muted{color:var(--muted)}
+p.muted{font-size:13px;margin:10px 0 0}
+.mbar{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px}
+.mpill{flex:none;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer;text-align:left;line-height:1.15}
+.mpill small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:2px}
+.mpill.on{border-color:var(--accent);background:#2a2110}
+.mpill.add{color:var(--accent);border-style:dashed}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.l{text-align:left}
+.b{font-weight:700}
+table.entry input.num{width:84px;text-align:center}
+td.pts{font-weight:800;color:var(--accent);min-width:48px}
+tr.win td{background:rgba(245,165,36,.09)}
+input.bad{border-color:var(--bad);background:rgba(255,92,92,.14)}
+.status{padding:10px 12px;border-radius:8px;background:var(--panel2);font-size:14px;margin-bottom:12px}
+.status.ok{background:rgba(62,207,142,.12);color:var(--good)}
+.status .err{color:var(--bad);display:block}
+.stand td.tot,.stand th.tot{font-weight:800}
+.stand td.tot{color:var(--accent);font-size:16px}
+.stand .rk{font-weight:800}
+.stand th.per,.stand td.per{border-left:1px solid var(--line)}
+tr.top1 .rk{color:var(--gold)} tr.top2 .rk{color:var(--silver)} tr.top3 .rk{color:var(--bronze)}
+.empty{text-align:center;padding:32px}
+.empty p{color:var(--muted);margin:0 0 14px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:8px 16px 24px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--good);color:#04140c;padding:10px 16px;border-radius:8px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+
+/* ---------- Broadcast view ---------- */
+#bc{display:none}
+body.bc{overflow:hidden;background:#08090c}
+body.bc .app{display:none}
+body.bc #bc{display:flex;flex-direction:column;height:100vh;padding:28px 40px;background:radial-gradient(1200px 500px at 10% -10%,rgba(245,165,36,.16),transparent 60%),#08090c}
+.bc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-bottom:3px solid var(--accent);padding-bottom:12px;margin-bottom:14px;height:96px}
+.bc-title{font-size:42px;font-weight:900;text-transform:uppercase;letter-spacing:.02em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-sub{color:var(--accent);font-weight:700;font-size:18px;margin-top:8px;text-transform:uppercase;letter-spacing:.08em}
+.bc-live{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--bad);letter-spacing:.12em;flex:none}
+.bc-right{display:flex;align-items:flex-end;gap:28px;flex:none}
+.bc-mvp{text-align:right}
+.bc-mvp span{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.bc-mvp b{font-size:24px;color:#fff;font-weight:900}
+.bc-mvp em{font-style:normal;color:var(--accent);font-weight:800;margin-left:8px;font-size:18px}
+.bc-table td.team{color:var(--muted);font-weight:600;max-width:0;width:40%;overflow:hidden;text-overflow:ellipsis}
+.bc-live i{width:10px;height:10px;border-radius:50%;background:var(--bad);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.bc-cols{display:flex;gap:32px;flex:1;min-height:0;align-items:flex-start}
+.bc-table th{font-size:calc(var(--rh)*.3);padding:0 12px;height:var(--rh);color:var(--muted)}
+.bc-table td{height:var(--rh);font-size:calc(var(--rh)*.42);padding:0 12px;border-bottom:1px solid #1b1f27;font-weight:600}
+.bc-table td.rk{width:2.4em;font-weight:900}
+.bc-table td.name{font-weight:800;max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis}
+.bc-table td.tot{font-weight:900;color:var(--accent);font-size:calc(var(--rh)*.5)}
+.bc-table tr.top1 td{background:rgba(245,197,66,.13)} .bc-table tr.top1 td.rk{color:var(--gold)}
+.bc-table tr.top2 td{background:rgba(201,209,220,.08)} .bc-table tr.top2 td.rk{color:var(--silver)}
+.bc-table tr.top3 td{background:rgba(208,138,79,.09)} .bc-table tr.top3 td.rk{color:var(--bronze)}
+@media(max-width:700px){body.bc #bc{padding:16px}.bc-title{font-size:26px}.bc-sub{font-size:13px}.bc-cols{flex-direction:column;gap:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo">#1</div><div style="min-width:0"><h1 id="tname"></h1><small>Automatic points table · works offline · saved in this browser</small></div></div>
+    <div class="actions">
+      <button class="btn primary" id="b-bc">Open broadcast view</button>
+      <button class="btn" id="b-backup">Backup</button>
+      <button class="btn" id="b-restore">Restore</button>
+      <button class="btn" id="b-demo">Demo data</button>
+      <button class="btn danger" id="b-reset">Reset</button>
+      <input type="file" id="f-restore" accept=".json,application/json" hidden>
+    </div>
+  </header>
+  <nav class="tabs">
+    <button class="tab" data-tab="setup">1 · Teams &amp; Scoring</button>
+    <button class="tab" data-tab="matches">2 · Enter Results</button>
+    <button class="tab" data-tab="standings">3 · Standings</button>
+  </nav>
+  <section class="view" id="v-setup"></section>
+  <section class="view" id="v-matches"></section>
+  <section class="view" id="v-standings"></section>
+  <footer>Everything is saved automatically in this browser. Use <b>Backup</b> to keep a copy or move it to another device.</footer>
+</div>
+<div id="bc"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'bgmi-points-table-v1';
+const STD = [10, 6, 5, 4, 3, 2, 1, 1];
+const MAXR = 100;
+const MAPS = ['Erangel', 'Miramar', 'Sanhok', 'Vikendi', 'Livik', 'Rondo', 'Nusa', 'Karakin', 'Other'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const num = v => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : null; };
+const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+
+function stdPts() { const a = new Array(MAXR).fill(0); STD.forEach((v, i) => a[i] = v); return a; }
+function fresh() { return { name: 'BGMI Tournament', ppk: 1, placePts: stdPts(), teams: [], matches: [], cur: 0 }; }
+function normalize(s) {
+  s = { ...fresh(), ...s };
+  if (!Array.isArray(s.placePts)) s.placePts = stdPts();
+  s.placePts = s.placePts.map(v => +v || 0);
+  while (s.placePts.length < MAXR) s.placePts.push(0);
+  s.ppk = +s.ppk || 0;
+  s.teams = (Array.isArray(s.teams) ? s.teams : []).filter(t => t && t.id).map(t => ({
+    id: String(t.id), name: String(t.name || 'Team'),
+    players: (Array.isArray(t.players) ? t.players : []).filter(p => p && p.id).map(p => ({ id: String(p.id), name: String(p.name || 'Player') }))
+  }));
+  s.matches = (Array.isArray(s.matches) ? s.matches : []).map(m => ({ id: m.id || uid(), map: m.map || 'Erangel', results: (m.results && typeof m.results === 'object') ? m.results : {} }));
+  s.cur = Math.min(Math.max(0, s.cur | 0), Math.max(0, s.matches.length - 1));
+  return s;
+}
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) {}
+  return fresh();
+}
+let state = load();
+let lastRaw = '';
+function save() {
+  const s = JSON.stringify(state); lastRaw = s;
+  try { localStorage.setItem(KEY, s); } catch (e) {}
+}
+const placePts = p => (p && p > 0) ? (+state.placePts[p - 1] || 0) : 0;
+
+/* Team kills = sum of player kills when entered per player, otherwise the team kills box */
+function teamKills(r) {
+  if (!r) return 0;
+  const vals = r.pk ? Object.values(r.pk).filter(v => v !== '' && v != null) : [];
+  if (vals.length) return vals.reduce((s, v) => s + Math.max(0, num(v) || 0), 0);
+  return Math.max(0, num(r.kills) || 0);
+}
+
+/* ---------- Player stats (top fraggers) ---------- */
+function playerStats(upTo) {
+  const ms = state.matches.slice(0, upTo == null ? state.matches.length : upTo);
+  const ppk = +state.ppk || 0, rows = [];
+  state.teams.forEach(t => {
+    let teamK = 0; ms.forEach(m => teamK += teamKills(m.results[t.id]));
+    (t.players || []).forEach(p => {
+      let k = 0, mp = 0, best = 0;
+      ms.forEach(m => {
+        const v = num(((m.results[t.id] || {}).pk || {})[p.id]);
+        if (v != null) { mp++; k += Math.max(0, v); best = Math.max(best, v); }
+      });
+      rows.push({ id: p.id, name: p.name, team: t.name, kills: k, mp, best, pts: k * ppk, avg: mp ? k / mp : 0, share: teamK ? Math.round(k / teamK * 100) : 0 });
+    });
+  });
+  rows.sort((a, b) => b.kills - a.kills || b.best - a.best || a.mp - b.mp || a.name.localeCompare(b.name));
+  rows.forEach((r, i) => r.rank = i + 1);
+  return { rows, count: ms.length };
+}
+function topFraggers(ps) {
+  const top = ps.rows[0];
+  return top && top.kills > 0 ? ps.rows.filter(r => r.kills === top.kills) : [];
+}
+
+/* ---------- Core: standings calculation ---------- */
+function standings(upTo) {
+  const ms = state.matches.slice(0, upTo == null ? state.matches.length : upTo);
+  const ppk = +state.ppk || 0;
+  const rows = state.teams.map((t, idx) => {
+    let pp = 0, k = 0, w = 0, mp = 0, last = 999; const per = [];
+    ms.forEach(m => {
+      const r = m.results[t.id] || {};
+      const p = num(r.place), kk = teamKills(r);
+      if (p > 0) { mp++; pp += placePts(p); if (p === 1) w++; last = p; }
+      k += kk;
+      per.push(p > 0 || kk ? placePts(p) + kk * ppk : null);
+    });
+    return { id: t.id, name: t.name, idx, mp, wwcd: w, pp, kills: k, kp: k * ppk, total: pp + k * ppk, last, per };
+  });
+  // Tiebreakers: total > chicken dinners > placement pts > kills > better placement in latest match
+  rows.sort((a, b) => b.total - a.total || b.wwcd - a.wwcd || b.pp - a.pp || b.kills - a.kills || a.last - b.last || a.idx - b.idx);
+  rows.forEach((r, i) => r.rank = i + 1);
+  return { rows, count: ms.length };
+}
+
+/* ---------- Helpers ---------- */
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800); }
+function download(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+const slug = () => (state.name || 'tournament').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tournament';
+const hasResults = () => state.matches.some(m => Object.keys(m.results).length);
+
+/* ---------- Tabs ---------- */
+let tab = state.teams.length ? 'matches' : 'setup';
+let stUpTo = null; // null = all matches
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('section.view').forEach(s => s.hidden = s.id !== 'v-' + t);
+  render();
+}
+function render() {
+  $('#tname').textContent = state.name || 'Tournament';
+  document.title = (state.name || 'Tournament') + ' · Points Table';
+  if (tab === 'setup') renderSetup(); else if (tab === 'matches') renderMatches(); else renderStandings();
+}
+
+/* ---------- Setup ---------- */
+function renderSetup() {
+  const n = Math.min(MAXR, Math.max(16, state.teams.length));
+  $('#v-setup').innerHTML = `
+  <div class="card"><h2>Tournament</h2>
+    <label class="field" style="margin:0"><span>Name (shown on the table &amp; image)</span><input id="f-name" value="${esc(state.name)}" maxlength="60"></label></div>
+  <div class="grid2">
+    <div class="card"><h2>Teams <span class="pill">${state.teams.length}</span></h2>
+      ${state.teams.length ? `<ol class="teamlist">${state.teams.map((t, i) => `<li><span class="ix">${i + 1}</span><div class="tcol"><input data-team="${t.id}" value="${esc(t.name)}" maxlength="40" aria-label="Team ${i + 1} name"><input class="pl" data-players="${t.id}" value="${esc((t.players || []).map(p => p.name).join(', '))}" placeholder="Players, comma separated: Player1, Player2, Player3, Player4" aria-label="${esc(t.name)} players"></div><button class="icon" data-del="${t.id}" title="Remove team">✕</button></li>`).join('')}</ol>` : '<p class="muted" style="margin:0 0 14px">No teams yet. Paste your team list below.</p>'}
+      <label class="field"><span>Add teams: one per line. Add players after a colon: <b>Team: Player1, Player2, Player3, Player4</b>. A team name that already exists gets the players added to it.</span><textarea id="f-bulk" rows="5" placeholder="Team Alpha: Viper, Ghost, Blaze, Storm&#10;Team Bravo: Raven, Frost, Hunter, Echo&#10;Team Charlie"></textarea></label>
+      <button class="btn primary" id="b-bulk">Add teams</button>
+    </div>
+    <div class="card"><h2>Scoring</h2>
+      <div class="row"><label class="field small"><span>Points per kill</span><input id="f-ppk" type="number" step="0.5" min="0" value="${state.ppk}"></label>
+        <button class="btn" id="b-std" style="align-self:flex-end">Reset to standard 10-6-5-4-3-2-1-1</button></div>
+      <div class="ptsgrid">${Array.from({ length: n }, (_, i) => `<label><span>Rank #${i + 1}</span><input type="number" min="0" step="1" data-rank="${i}" value="${state.placePts[i]}"></label>`).join('')}</div>
+      <p class="muted">Placement points by finishing rank. Ranks not shown get 0.<br>Tiebreakers: total points → chicken dinners → placement points → kills → better rank in the latest match.</p>
+    </div>
+  </div>`;
+}
+$('#v-setup').addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'f-name') { state.name = el.value; save(); $('#tname').textContent = state.name || 'Tournament'; }
+  else if (el.id === 'f-ppk') { state.ppk = parseFloat(el.value) || 0; save(); }
+  else if (el.dataset.rank != null) { state.placePts[+el.dataset.rank] = parseFloat(el.value) || 0; save(); }
+  else if (el.dataset.team) { const t = state.teams.find(t => t.id === el.dataset.team); if (t) { t.name = el.value; save(); } }
+});
+$('#v-setup').addEventListener('click', e => {
+  const el = e.target.closest('button'); if (!el) return;
+  if (el.id === 'b-bulk') {
+    const lines = $('#f-bulk').value.split(/\r?\n/).map(s => s.replace(/^\s*\d+[.)]\s+/, '').trim()).filter(Boolean);
+    let added = 0, updated = 0, skipped = 0;
+    lines.forEach(line => {
+      const m = line.match(/^(.*?)\s*[:|\t]\s*(.*)$/);
+      const nm = (m ? m[1] : line).trim().slice(0, 40), pls = m ? m[2].trim() : '';
+      if (!nm) return;
+      let t = state.teams.find(x => x.name.trim().toLowerCase() === nm.toLowerCase());
+      if (t) {
+        if (pls && setPlayers(t, (t.players || []).map(p => p.name).concat(pls).join(','))) updated++; else skipped++;
+      } else if (state.teams.length < MAXR) {
+        t = { id: uid(), name: nm, players: [] }; setPlayers(t, pls); state.teams.push(t); added++;
+      } else skipped++;
+    });
+    save(); renderSetup();
+    toast(added || updated ? [added && `Added ${added} team${added > 1 ? 's' : ''}`, updated && `updated players for ${updated}`].filter(Boolean).join(', ') : 'Nothing added (team already exists)');
+  } else if (el.dataset.del) {
+    const t = state.teams.find(t => t.id === el.dataset.del);
+    const used = state.matches.some(m => m.results[el.dataset.del]);
+    if (used && !confirm(`Remove "${t.name}"? Their match results will be deleted too.`)) return;
+    state.teams = state.teams.filter(x => x.id !== el.dataset.del);
+    state.matches.forEach(m => delete m.results[el.dataset.del]);
+    save(); renderSetup();
+  } else if (el.id === 'b-std') {
+    state.placePts = stdPts(); state.ppk = 1; save(); renderSetup(); toast('Standard scoring applied');
+  }
+});
+
+/* Update a team's players from a comma-separated list, keeping ids (and recorded kills) for renamed players */
+function setPlayers(t, str) {
+  const names = [], seen = new Set();
+  String(str || '').split(/[,;\n]/).map(s => s.trim()).filter(Boolean).forEach(n => {
+    const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); names.push(n.slice(0, 30)); }
+  });
+  const old = t.players || [], used = new Set(), next = [];
+  names.forEach((n, i) => {
+    let p = old.find(o => !used.has(o.id) && o.name.toLowerCase() === n.toLowerCase());
+    if (!p && old[i] && !used.has(old[i].id) && !seen.has(old[i].name.toLowerCase())) p = old[i]; // renamed in place
+    if (p) { used.add(p.id); next.push({ id: p.id, name: n }); } else next.push({ id: uid(), name: n });
+  });
+  const removed = old.filter(o => !used.has(o.id));
+  const withKills = removed.filter(o => state.matches.some(m => ((m.results[t.id] || {}).pk || {})[o.id] != null));
+  if (withKills.length && !confirm(`${withKills.map(o => o.name).join(', ')} already ${withKills.length > 1 ? 'have' : 'has'} kills recorded. Remove anyway? Their kills will be deleted.`)) return false;
+  removed.forEach(o => state.matches.forEach(m => { const r = m.results[t.id]; if (r && r.pk) { delete r.pk[o.id]; if (!Object.keys(r.pk).length) delete r.pk; } }));
+  t.players = next; return true;
+}
+$('#v-setup').addEventListener('change', e => {
+  const el = e.target; if (!el.dataset.players) return;
+  const t = state.teams.find(t => t.id === el.dataset.players); if (!t) return;
+  if (setPlayers(t, el.value)) save();
+  el.value = t.players.map(p => p.name).join(', ');
+});
+
+/* ---------- Match entry ---------- */
+function renderMatches() {
+  const v = $('#v-matches');
+  if (!state.teams.length) {
+    v.innerHTML = `<div class="card empty"><p>Add your teams first.</p><button class="btn primary" data-go="setup">Go to Teams &amp; Scoring</button></div>`; return;
+  }
+  const pills = state.matches.map((m, i) => `<button class="mpill ${i === state.cur ? 'on' : ''}" data-m="${i}">Match ${i + 1}<small>${esc(m.map)}</small></button>`).join('');
+  let body;
+  if (!state.matches.length) body = `<div class="card empty"><p>No matches yet. Add the first match to start entering results.</p></div>`;
+  else {
+    const m = state.matches[state.cur];
+    const anyPl = state.teams.some(t => (t.players || []).length);
+    body = `<div class="card">
+      <div class="row between">
+        <div class="row"><h2>Match ${state.cur + 1}</h2><select id="f-map" aria-label="Map">${MAPS.map(x => `<option ${x === m.map ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+        <div class="row"><button class="btn" id="b-clear">Clear results</button><button class="btn danger" id="b-delm">Delete match</button></div>
+      </div>
+      <div id="mstatus" class="status"></div>
+      <div class="tablewrap"><table class="entry"><thead><tr><th>#</th><th class="l">Team</th><th>Placement</th>${anyPl ? '<th class="l">Player kills</th>' : ''}<th>Team kills</th><th>Points</th></tr></thead><tbody>
+      ${state.teams.map((t, i) => {
+        const r = m.results[t.id] || {}, pls = t.players || [];
+        const pkCell = !anyPl ? '' : `<td class="l">${pls.length ? `<div class="pks">${pls.map(p => `<label class="pk"><span title="${esc(p.name)}">${esc(p.name)}</span><input type="number" inputmode="numeric" min="0" data-tid="${t.id}" data-f="pk" data-pid="${p.id}" value="${esc((r.pk || {})[p.id] ?? '')}" aria-label="${esc(p.name)} kills"></label>`).join('')}</div>` : '<span class="muted">No players added</span>'}</td>`;
+        const killCell = pls.length ? `<td class="tk" data-tk="${t.id}">0</td>`
+          : `<td><input class="num" type="number" inputmode="numeric" min="0" data-tid="${t.id}" data-f="kills" value="${esc(r.kills ?? '')}" aria-label="${esc(t.name)} kills"></td>`;
+        return `<tr data-row="${t.id}"><td class="muted">${i + 1}</td><td class="l b">${esc(t.name)}</td>
+        <td><input class="num" type="number" inputmode="numeric" min="1" max="${MAXR}" data-tid="${t.id}" data-f="place" value="${esc(r.place ?? '')}" aria-label="${esc(t.name)} placement"></td>
+        ${pkCell}${killCell}
+        <td class="pts" data-pts="${t.id}">–</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <p class="muted">Tip: press <b>Enter</b> to jump to the next box in the same column (for player kills it goes player by player, team by team). ${anyPl ? 'Team kills are added up automatically from the player kills. ' : 'Add player names in Teams &amp; Scoring to track each player\'s kills. '}Standings &amp; broadcast view update instantly.</p>
+    </div>`;
+  }
+  v.innerHTML = `<div class="mbar">${pills}<button class="mpill add" id="b-addm">+ Add match</button></div>${body}`;
+  refreshMatchDerived();
+}
+function refreshMatchDerived() {
+  const m = state.matches[state.cur]; if (!m || !$('#mstatus')) return;
+  const N = state.teams.length, ppk = +state.ppk || 0, seen = {};
+  let entered = 0, kills = 0, best = null;
+  state.teams.forEach(t => {
+    const r = m.results[t.id] || {}; const p = num(r.place), k = teamKills(r);
+    if (p != null) { entered++; (seen[p] = seen[p] || []).push(t.name); }
+    kills += k;
+    (t.players || []).forEach(pl => { const v = num((r.pk || {})[pl.id]); if (v > 0 && (!best || v > best.k)) best = { k: v, n: pl.name, t: t.name }; });
+    const tk = document.querySelector(`[data-tk="${t.id}"]`);
+    if (tk) tk.textContent = k;
+    const cell = document.querySelector(`[data-pts="${t.id}"]`);
+    if (cell) cell.textContent = (p > 0 || k) ? fmt(placePts(p) + k * ppk) : '–';
+    const row = document.querySelector(`[data-row="${t.id}"]`);
+    if (row) row.classList.toggle('win', p === 1);
+  });
+  const isBad = p => p != null && (p < 1 || p > MAXR || (seen[p] && seen[p].length > 1));
+  document.querySelectorAll('#v-matches input[data-f=place]').forEach(inp => inp.classList.toggle('bad', isBad(num(inp.value))));
+  const errs = [];
+  Object.keys(seen).forEach(p => {
+    if (seen[p].length > 1) errs.push(`Rank ${p} given to more than one team: ${seen[p].map(esc).join(', ')}`);
+    if (p < 1 || p > MAXR) errs.push(`Rank ${p} is not valid`);
+  });
+  const missing = []; for (let i = 1; i <= N; i++) if (!seen[i]) missing.push(i);
+  const st = $('#mstatus');
+  const done = entered === N && !errs.length;
+  st.className = 'status' + (done ? ' ok' : '');
+  st.innerHTML = `${done ? '✓ All placements entered' : `<b>${entered}/${N}</b> placements entered`} · ${kills} total kills`
+    + (!done && entered && missing.length && missing.length <= 12 ? ` · missing ranks: ${missing.join(', ')}` : '')
+    + (best ? ` · 🔥 Top fragger: <b>${esc(best.n)}</b> (${esc(best.t)}) with ${best.k} kills` : '')
+    + errs.map(e => `<span class="err">⚠ ${e}</span>`).join('');
+}
+$('#v-matches').addEventListener('click', e => {
+  const el = e.target.closest('button'); if (!el) return;
+  if (el.dataset.go) return setTab(el.dataset.go);
+  if (el.dataset.m != null) { state.cur = +el.dataset.m; save(); renderMatches(); }
+  else if (el.id === 'b-addm') {
+    state.matches.push({ id: uid(), map: 'Erangel', results: {} });
+    state.cur = state.matches.length - 1; save(); renderMatches();
+    const f = document.querySelector('#v-matches input[data-f=place]'); if (f) f.focus();
+  } else if (el.id === 'b-clear') {
+    if (!confirm(`Clear all results of Match ${state.cur + 1}?`)) return;
+    state.matches[state.cur].results = {}; save(); renderMatches();
+  } else if (el.id === 'b-delm') {
+    if (!confirm(`Delete Match ${state.cur + 1}? Later matches will be renumbered.`)) return;
+    state.matches.splice(state.cur, 1); state.cur = Math.max(0, Math.min(state.cur, state.matches.length - 1)); save(); renderMatches();
+  }
+});
+$('#v-matches').addEventListener('change', e => {
+  if (e.target.id === 'f-map') { state.matches[state.cur].map = e.target.value; save(); renderMatches(); }
+});
+$('#v-matches').addEventListener('input', e => {
+  const el = e.target; if (!el.dataset.tid) return;
+  const m = state.matches[state.cur]; if (!m) return;
+  const r = m.results[el.dataset.tid] || (m.results[el.dataset.tid] = {});
+  const v = el.value.trim();
+  if (el.dataset.f === 'pk') {
+    r.pk = r.pk || {};
+    if (v === '') delete r.pk[el.dataset.pid]; else r.pk[el.dataset.pid] = v;
+    if (!Object.keys(r.pk).length) delete r.pk;
+  } else r[el.dataset.f] = v;
+  if (!r.place && !r.kills && !r.pk) delete m.results[el.dataset.tid];
+  save(); refreshMatchDerived();
+});
+$('#v-matches').addEventListener('keydown', e => {
+  const el = e.target; if (e.key !== 'Enter' || !el.dataset.tid) return;
+  e.preventDefault();
+  const list = [...document.querySelectorAll(`#v-matches input[data-f=${el.dataset.f}]`)];
+  const next = list[list.indexOf(el) + (e.shiftKey ? -1 : 1)];
+  if (next) { next.focus(); next.select(); }
+});
+
+/* ---------- Standings ---------- */
+function renderStandings() {
+  const v = $('#v-standings');
+  if (!state.teams.length) { v.innerHTML = `<div class="card empty"><p>Add your teams first.</p><button class="btn primary" data-go="setup">Go to Teams &amp; Scoring</button></div>`; return; }
+  const total = state.matches.length;
+  if (stUpTo != null && stUpTo >= total) stUpTo = null;
+  const { rows, count } = standings(stUpTo);
+  const showKp = (+state.ppk || 0) !== 1;
+  const opts = total ? [`<option value="all" ${stUpTo == null ? 'selected' : ''}>After all ${total} match${total > 1 ? 'es' : ''}</option>`]
+    .concat(Array.from({ length: total - 1 }, (_, i) => `<option value="${i + 1}" ${stUpTo === i + 1 ? 'selected' : ''}>After match ${i + 1}</option>`)).join('')
+    : '<option>No matches yet</option>';
+  const ps = playerStats(stUpTo), mvps = topFraggers(ps);
+  const mvpHtml = !mvps.length ? '' : `<div class="mvp"><div class="mvp-ic">🔥</div>
+    <div class="mvp-who"><div class="mvp-l">Highest kills${count ? ` · after match ${count}` : ''}</div><div class="mvp-n">${mvps.map(r => `${esc(r.name)} <small>${esc(r.team)}</small>`).join(' &amp; ')}</div></div>
+    <div class="mvp-s"><b>${mvps[0].kills}</b><span>kills</span></div><div class="mvp-s"><b>${fmt(mvps[0].pts)}</b><span>points</span></div><div class="mvp-s"><b>${mvps[0].best}</b><span>best match</span></div></div>`;
+  const fragList = fragLimit ? ps.rows.slice(0, fragLimit) : ps.rows;
+  const fragHtml = !ps.rows.length
+    ? `<div class="card"><h2>Top fraggers</h2><p class="muted" style="margin:0">Add player names in <b>Teams &amp; Scoring</b> and enter each player's kills in <b>Enter Results</b> to see the player kill leaderboard here.</p></div>`
+    : `<div class="card">
+    <div class="row between">
+      <div class="row"><h2>Top fraggers</h2><select id="f-flimit" aria-label="How many players">${[[10, 'Top 10'], [20, 'Top 20'], [0, `All ${ps.rows.length} players`]].map(([n, l]) => `<option value="${n}" ${fragLimit === n ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="row"><button class="btn primary" id="b-fpng">Download image</button><button class="btn" id="b-fcopy">Copy for WhatsApp</button><button class="btn" id="b-fbc">Broadcast view</button></div>
+    </div>
+    <div class="tablewrap"><table class="stand"><thead><tr><th>#</th><th class="l">Player</th><th class="l">Team</th><th title="Matches with kills entered">M</th><th>Kills</th><th class="tot">Points</th><th title="Most kills in a single match">Best</th><th title="Average kills per match">Avg</th><th title="Share of the team's kills">Team %</th>${Array.from({ length: count }, (_, i) => `<th class="per" title="${esc(state.matches[i].map)}">M${i + 1}</th>`).join('')}</tr></thead><tbody>
+    ${fragList.map(r => `<tr class="${r.rank <= 3 && r.kills > 0 ? 'top' + r.rank : ''}"><td class="rk">${r.rank}</td><td class="l b">${esc(r.name)}</td><td class="l muted">${esc(r.team)}</td><td>${r.mp}</td><td>${r.kills}</td><td class="tot">${fmt(r.pts)}</td><td>${r.best || '–'}</td><td>${r.mp ? r.avg.toFixed(1) : '–'}</td><td>${r.kills ? r.share + '%' : '–'}</td>${playerPerMatch(r.id, count).map(x => `<td class="per muted">${x == null ? '–' : x}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    <p class="muted">Points = kills × ${fmt(+state.ppk || 0)} point${(+state.ppk || 0) === 1 ? '' : 's'} per kill. M1, M2… columns show kills in each match. Equal kills are ranked by best single-match kills.</p>
+  </div>`;
+  v.innerHTML = mvpHtml + `<div class="card">
+    <div class="row between">
+      <div class="row"><h2>Overall standings</h2><select id="f-upto" aria-label="Standings after">${opts}</select></div>
+      <div class="row"><button class="btn primary" id="b-png">Download image</button><button class="btn" id="b-copy">Copy for WhatsApp</button><button class="btn" id="b-csv">Download CSV</button></div>
+    </div>
+    <div class="tablewrap"><table class="stand"><thead><tr><th>#</th><th class="l">Team</th><th title="Matches played">M</th><th title="Winner Winner Chicken Dinner">WWCD</th><th>Place pts</th><th>Kills</th>${showKp ? '<th>Kill pts</th>' : ''}<th class="tot">Total</th>${Array.from({ length: count }, (_, i) => `<th class="per" title="${esc(state.matches[i].map)}">M${i + 1}</th>`).join('')}</tr></thead><tbody>
+    ${rows.map(r => `<tr class="${r.rank <= 3 ? 'top' + r.rank : ''}"><td class="rk">${r.rank}</td><td class="l b">${esc(r.name)}</td><td>${r.mp}</td><td>${r.wwcd || '–'}</td><td>${fmt(r.pp)}</td><td>${r.kills}</td>${showKp ? `<td>${fmt(r.kp)}</td>` : ''}<td class="tot">${fmt(r.total)}</td>${r.per.map(x => `<td class="per muted">${x == null ? '–' : fmt(x)}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    <p class="muted">M1, M2… columns show points earned in each match.</p>
+  </div>` + fragHtml;
+}
+let fragLimit = 10;
+function playerPerMatch(pid, count) {
+  const t = state.teams.find(t => (t.players || []).some(p => p.id === pid));
+  return state.matches.slice(0, count).map(m => num(((m.results[t.id] || {}).pk || {})[pid]));
+}
+function subtitle(count) {
+  if (!count) return 'Waiting for results';
+  return `After Match ${count} of ${state.matches.length > count ? state.matches.length : count} · ${state.matches[count - 1].map}`;
+}
+function drawImage() {
+  const { rows, count } = standings(stUpTo);
+  drawBoard({
+    heading: 'OVERALL STANDINGS', sub: subtitle(count),
+    file: `${slug()}-standings${count ? '-m' + count : ''}.png`,
+    footer: `Placement ${state.placePts.slice(0, 8).join('-')} · ${fmt(+state.ppk || 0)} pt per kill`,
+    cols: [{ h: '#', x: 74, a: 'center', s: 'rank' }, { h: 'TEAM', x: 118, a: 'left', s: 'name', w: 440 }, { h: 'WWCD', x: 650, a: 'center' },
+      { h: 'PLACE', x: 750, a: 'center' }, { h: 'KILLS', x: 850, a: 'center' }, { h: 'TOTAL', x: 976, a: 'center', s: 'total' }],
+    rows: rows.map(r => ({ medal: r.rank <= 3 ? r.rank : 0, cells: [r.rank, r.name, r.wwcd || '–', fmt(r.pp), r.kills, fmt(r.total)] }))
+  });
+}
+function drawFraggers() {
+  const ps = playerStats(stUpTo), list = fragLimit ? ps.rows.slice(0, fragLimit) : ps.rows;
+  drawBoard({
+    heading: 'TOP FRAGGERS', sub: subtitle(ps.count),
+    file: `${slug()}-top-fraggers${ps.count ? '-m' + ps.count : ''}.png`,
+    footer: `Points = kills × ${fmt(+state.ppk || 0)}`,
+    cols: [{ h: '#', x: 74, a: 'center', s: 'rank' }, { h: 'PLAYER', x: 118, a: 'left', s: 'name', w: 300 }, { h: 'TEAM', x: 440, a: 'left', s: 'sub', w: 230 },
+      { h: 'M', x: 720, a: 'center' }, { h: 'KILLS', x: 830, a: 'center' }, { h: 'POINTS', x: 976, a: 'center', s: 'total' }],
+    rows: list.map(r => ({ medal: r.rank <= 3 && r.kills > 0 ? r.rank : 0, cells: [r.rank, r.name, r.team, r.mp, r.kills, fmt(r.pts)] }))
+  });
+}
+function drawBoard({ heading, sub, cols, rows, file, footer }) {
+  const W = 1080, pad = 48, rowH = 46, headH = 196, theadH = 48;
+  const H = headH + theadH + rows.length * rowH + 70;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const F = '"Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
+  const fit = (txt, max) => { if (g.measureText(txt).width <= max) return txt; while (txt.length > 1 && g.measureText(txt + '…').width > max) txt = txt.slice(0, -1); return txt + '…'; };
+  g.fillStyle = '#0e1014'; g.fillRect(0, 0, W, H);
+  const grd = g.createRadialGradient(120, -60, 10, 120, -60, 700); grd.addColorStop(0, 'rgba(245,165,36,.22)'); grd.addColorStop(1, 'rgba(245,165,36,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, W, headH);
+  g.fillStyle = '#f5a524'; g.fillRect(0, 0, W, 8);
+  g.textBaseline = 'middle';
+  g.fillStyle = '#ffffff'; g.font = `900 52px ${F}`; g.fillText(fit((state.name || 'Tournament').toUpperCase(), W - pad * 2), pad, 74);
+  g.fillStyle = '#f5a524'; g.font = `800 26px ${F}`; g.fillText(heading, pad, 128);
+  g.fillStyle = '#8b93a3'; g.font = `500 22px ${F}`; g.fillText(sub, pad, 162);
+  let y = headH;
+  g.fillStyle = '#1e222b'; g.fillRect(pad - 16, y, W - (pad - 16) * 2, theadH);
+  g.font = `800 17px ${F}`; g.fillStyle = '#8b93a3';
+  cols.forEach(col => { g.textAlign = col.a; g.fillText(col.h, col.x, y + theadH / 2); });
+  y += theadH;
+  const medal = ['#f5c542', '#c9d1dc', '#d08a4f'];
+  rows.forEach((r, i) => {
+    g.fillStyle = i % 2 ? '#13161c' : '#171a21'; g.fillRect(pad - 16, y, W - (pad - 16) * 2, rowH);
+    if (r.medal) { g.fillStyle = medal[r.medal - 1]; g.fillRect(pad - 16, y, 5, rowH); }
+    const cy = y + rowH / 2;
+    cols.forEach((col, j) => {
+      g.textAlign = col.a;
+      let val = String(r.cells[j]);
+      if (col.s === 'rank') { g.fillStyle = r.medal ? medal[r.medal - 1] : '#e9ecf1'; g.font = `900 22px ${F}`; }
+      else if (col.s === 'name') { g.fillStyle = '#ffffff'; g.font = `700 22px ${F}`; }
+      else if (col.s === 'sub') { g.fillStyle = '#8b93a3'; g.font = `500 19px ${F}`; }
+      else if (col.s === 'total') { g.fillStyle = '#f5a524'; g.font = `900 24px ${F}`; }
+      else { g.fillStyle = '#c3c9d4'; g.font = `600 21px ${F}`; }
+      if (col.w) val = fit(val, col.w);
+      g.fillText(val, col.x, cy);
+    });
+    y += rowH;
+  });
+  g.textAlign = 'left'; g.fillStyle = '#5d6576'; g.font = `500 16px ${F}`;
+  g.fillText(footer, pad, y + 36);
+  g.textAlign = 'right'; g.fillText(new Date().toLocaleString(), W - pad, y + 36);
+  c.toBlob(b => { download(file, b); toast('Image downloaded'); }, 'image/png');
+}
+function copyText() {
+  const { rows, count } = standings(stUpTo);
+  const lines = [`🏆 *${state.name}* — ${count ? `Standings after Match ${count}` : 'Standings'}`, ''];
+  rows.forEach(r => lines.push(`${r.rank}. ${r.name} — *${fmt(r.total)} pts* (${r.wwcd ? `🍗${r.wwcd} · ` : ''}${r.kills} kills)`));
+  const mvps = topFraggers(playerStats(stUpTo));
+  if (mvps.length) lines.push('', `🔥 Highest kills: ${mvps.map(r => `*${r.name}* (${r.team})`).join(' & ')} — ${mvps[0].kills} kills · ${fmt(mvps[0].pts)} pts`);
+  copyToClipboard(lines.join('\n'));
+}
+function copyFraggers() {
+  const ps = playerStats(stUpTo), list = fragLimit ? ps.rows.slice(0, fragLimit) : ps.rows;
+  const lines = [`🔥 *${state.name}* — Top Fraggers${ps.count ? ` after Match ${ps.count}` : ''}`, ''];
+  list.forEach(r => lines.push(`${r.rank}. ${r.name} (${r.team}) — *${r.kills} kills* · ${fmt(r.pts)} pts`));
+  copyToClipboard(lines.join('\n'));
+}
+function copyToClipboard(text) {
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied — paste it in WhatsApp'); } catch (e) { prompt('Copy this:', text); } ta.remove(); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => toast('Copied — paste it in WhatsApp'), fallback); else fallback();
+}
+function downloadCsv() {
+  const { rows, count } = standings(stUpTo);
+  const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+  const head = ['Rank', 'Team', 'Matches', 'WWCD', 'Placement Points', 'Kills', 'Kill Points', 'Total'].concat(Array.from({ length: count }, (_, i) => `M${i + 1} (${state.matches[i].map})`));
+  const lines = [head.map(q).join(',')].concat(rows.map(r => [r.rank, r.name, r.mp, r.wwcd, fmt(r.pp), r.kills, fmt(r.kp), fmt(r.total)].concat(r.per.map(x => x == null ? '' : fmt(x))).map(q).join(',')));
+  const ps = playerStats(stUpTo);
+  if (ps.rows.length) {
+    lines.push('', ['Rank', 'Player', 'Team', 'Matches', 'Kills', 'Points', 'Best Match', 'Avg Kills', 'Team Kill %'].concat(Array.from({ length: count }, (_, i) => `M${i + 1} kills`)).map(q).join(','));
+    ps.rows.forEach(r => lines.push([r.rank, r.name, r.team, r.mp, r.kills, fmt(r.pts), r.best, r.avg.toFixed(1), r.share].concat(playerPerMatch(r.id, count).map(x => x == null ? '' : x)).map(q).join(',')));
+  }
+  download(`${slug()}-standings.csv`, new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' }));
+}
+$('#v-standings').addEventListener('change', e => {
+  if (e.target.id === 'f-upto') { stUpTo = e.target.value === 'all' ? null : +e.target.value; renderStandings(); }
+  if (e.target.id === 'f-flimit') { fragLimit = +e.target.value; renderStandings(); }
+});
+$('#v-standings').addEventListener('click', e => {
+  const el = e.target.closest('button'); if (!el) return;
+  if (el.dataset.go) setTab(el.dataset.go);
+  else if (el.id === 'b-png') drawImage();
+  else if (el.id === 'b-copy') copyText();
+  else if (el.id === 'b-csv') downloadCsv();
+  else if (el.id === 'b-fpng') drawFraggers();
+  else if (el.id === 'b-fcopy') copyFraggers();
+  else if (el.id === 'b-fbc') window.open(location.href.split(/[?#]/)[0] + '?view=broadcast&board=players', 'bgmi-broadcast-players');
+});
+
+/* ---------- Header actions ---------- */
+function demoData() {
+  const names = ['Alpha Esports', 'Bravo Squad', 'Crimson Wolves', 'Delta Force X', 'Eclipse Gaming', 'Falcon Five', 'Ghost Unit', 'Hydra Clan', 'Iron Legion', 'Jaguar Pride', 'Kraken Crew', 'Lunar Rangers', 'Maverick Mob', 'Nova Strikers', 'Omega Titans', 'Phantom Ops'];
+  const s = fresh(); s.name = 'Demo Cup 2026';
+  const handles = ['Viper', 'Ghost', 'Blaze', 'Storm', 'Raven', 'Frost', 'Hunter', 'Shadow', 'Titan', 'Rogue', 'Spike', 'Echo', 'Fury', 'Nitro', 'Sniper', 'Zed'];
+  s.teams = names.map(n => {
+    const tag = n.split(' ').map(w => w[0]).join('');
+    const hs = handles.slice().sort(() => Math.random() - .5).slice(0, 4);
+    return { id: uid(), name: n, players: hs.map(h => ({ id: uid(), name: `${tag} ${h}` })) };
+  });
+  ['Erangel', 'Miramar', 'Sanhok'].forEach(map => {
+    const order = s.teams.slice().sort(() => Math.random() - .5);
+    const results = {};
+    order.forEach((t, i) => {
+      const kills = Math.max(0, Math.round((16 - i) / 2.2 + Math.random() * 4 - 1));
+      const pk = {}; t.players.forEach(p => pk[p.id] = 0);
+      for (let k = 0; k < kills; k++) pk[t.players[Math.floor(Math.random() * Math.random() * 4)].id]++;
+      Object.keys(pk).forEach(id => pk[id] = String(pk[id]));
+      results[t.id] = { place: String(i + 1), pk };
+    });
+    s.matches.push({ id: uid(), map, results });
+  });
+  s.cur = 2; return s;
+}
+$('#b-demo').onclick = () => { if (state.teams.length && !confirm('Replace your current data with demo data?')) return; state = demoData(); stUpTo = null; save(); setTab('standings'); };
+$('#b-reset').onclick = () => { if (!confirm('Delete ALL teams, matches and settings? (Tip: click Backup first.)')) return; state = fresh(); stUpTo = null; save(); setTab('setup'); };
+$('#b-backup').onclick = () => { download(`${slug()}-backup-${new Date().toISOString().slice(0, 10)}.json`, new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); toast('Backup downloaded'); };
+$('#b-restore').onclick = () => $('#f-restore').click();
+$('#f-restore').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(txt => {
+    try { const s = normalize(JSON.parse(txt)); if (!confirm(`Restore "${s.name}" (${s.teams.length} teams, ${s.matches.length} matches)? This replaces current data.`)) return; state = s; stUpTo = null; save(); setTab(state.teams.length ? 'standings' : 'setup'); toast('Restored'); }
+    catch (err) { alert('That file is not a valid backup.'); }
+  }).finally(() => e.target.value = '');
+};
+$('#b-bc').onclick = () => window.open(location.href.split(/[?#]/)[0] + '?view=broadcast', 'bgmi-broadcast');
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+/* ---------- Broadcast view (for OBS / screen share / projector) ---------- */
+const params = new URLSearchParams(location.search);
+function renderBroadcast() {
+  const top = num(params.get('top'));
+  const players = params.get('board') === 'players';
+  const ps = playerStats();
+  const { rows, count } = players ? ps : standings();
+  const list = top > 0 ? rows.slice(0, top) : players ? rows.slice(0, 15) : rows;
+  const split = list.length > 16 && innerWidth > 700;
+  const perCol = split ? Math.ceil(list.length / 2) : Math.max(1, list.length);
+  const avail = innerHeight - 56 - 110;
+  const rh = Math.max(22, Math.min(64, Math.floor(avail / (perCol + 1))));
+  document.documentElement.style.setProperty('--rh', rh + 'px');
+  const table = part => players
+    ? `<table class="bc-table"><thead><tr><th>#</th><th class="l">Player</th><th class="l">Team</th><th>M</th><th>Kills</th><th>Points</th></tr></thead><tbody>${part.map(r => `<tr class="${r.rank <= 3 && r.kills > 0 ? 'top' + r.rank : ''}"><td class="rk">${r.rank}</td><td class="l name">${esc(r.name)}</td><td class="l team">${esc(r.team)}</td><td>${r.mp}</td><td>${r.kills}</td><td class="tot">${fmt(r.pts)}</td></tr>`).join('')}</tbody></table>`
+    : `<table class="bc-table"><thead><tr><th>#</th><th class="l">Team</th><th>WWCD</th><th>Place</th><th>Kills</th><th>Total</th></tr></thead><tbody>${part.map(r => `<tr class="${r.rank <= 3 ? 'top' + r.rank : ''}"><td class="rk">${r.rank}</td><td class="l name">${esc(r.name)}</td><td>${r.wwcd || '–'}</td><td>${fmt(r.pp)}</td><td>${r.kills}</td><td class="tot">${fmt(r.total)}</td></tr>`).join('')}</tbody></table>`;
+  const mvps = topFraggers(ps);
+  const mvp = !players && mvps.length ? `<div class="bc-mvp"><span>🔥 Top fragger</span><b>${esc(mvps[0].name)}</b><em>${mvps[0].kills} kills · ${fmt(mvps[0].pts)} pts</em></div>` : '';
+  $('#bc').innerHTML = `<div class="bc-head"><div style="min-width:0"><div class="bc-title">${esc(state.name)}</div><div class="bc-sub">${players ? 'Top Fraggers' : 'Overall Standings'} · ${esc(subtitle(count))}</div></div><div class="bc-right">${mvp}<div class="bc-live"><i></i>LIVE</div></div></div>
+    <div class="bc-cols">${split ? table(list.slice(0, perCol)) + table(list.slice(perCol)) : (list.length ? table(list) : '<p class="muted" style="font-size:22px">No teams yet.</p>')}</div>`;
+}
+if (params.get('view') === 'broadcast') {
+  document.body.classList.add('bc');
+  renderBroadcast();
+  lastRaw = localStorage.getItem(KEY) || '';
+  const refresh = () => { const raw = localStorage.getItem(KEY) || ''; if (raw !== lastRaw) { lastRaw = raw; state = load(); renderBroadcast(); } };
+  window.addEventListener('storage', e => { if (e.key === KEY) refresh(); });
+  setInterval(refresh, 1000);
+  window.addEventListener('resize', renderBroadcast);
+} else {
+  setTab(tab);
+}
+</script>
+</body>
+</html>
