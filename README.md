@@ -1,6 +1,9 @@
 # BGMI Points Table
 
-A free, automatic points table for BGMI tournaments and scrims. It's one HTML file: no install, no account and no server, and it works offline.
+A free tournament website for BGMI tournaments and scrims, with an automatic points table. It's one HTML file: no install, no account and no server.
+
+**Public pages:** Overview (tournament details, key stats, leader, top fragger, latest winner), Standings, Top Fraggers and Matches.
+**Admin pages:** Teams & Setup (details, logo, teams, players, scoring) and Enter Results.
 
 **Live:** https://bgmi-points-table.vercel.app
 
