@@ -27,6 +27,4 @@ Data is saved in your browser's local storage, on the device you enter results o
 
 ## Deploy
 
-```bash
-vercel deploy --prod
-```
+The site is hosted on Vercel and connected to this repository. Every push to `main` deploys to production automatically.
