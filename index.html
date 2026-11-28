@@ -255,6 +255,7 @@ input.bad{border-color:var(--bad);background:rgba(248,113,113,.12)}
 .status{padding:11px 14px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);font-size:14px;margin-bottom:14px}
 .status.ok{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.3);color:var(--good)}
 .status .err{color:var(--bad);display:block;margin-top:2px}
+.status .warn{color:#fbbf24;display:block;margin-top:2px}
 .pks{display:flex;flex-wrap:wrap;gap:6px;min-width:260px}
 .pk{display:flex;align-items:center;background:#0a0d12;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
 .pk span{font-size:12px;color:var(--muted);padding:0 8px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -403,10 +404,35 @@ function load() {
   return fresh();
 }
 let state = load();
-let lastRaw = '';
+let lastRaw = null; // the saved data this page last loaded or wrote
+try { lastRaw = localStorage.getItem(KEY); } catch (e) {}
 function save() {
-  const s = JSON.stringify(state); lastRaw = s;
-  try { localStorage.setItem(KEY, s); } catch (e) { toast('Could not save — storage full?'); }
+  let cur = null, readable = true;
+  try { cur = localStorage.getItem(KEY); } catch (e) { readable = false; }
+  if (readable && cur !== lastRaw) {
+    // Another tab or window saved newer data since this page loaded it: never overwrite it with stale data.
+    state = load(); lastRaw = cur;
+    rerenderKeepFocus();
+    toast('Data changed in another tab, so this page reloaded it. Please enter your last change again.');
+    return false;
+  }
+  const s = JSON.stringify(state);
+  try { localStorage.setItem(KEY, s); lastRaw = s; }
+  catch (e) { if (!save.warned) { save.warned = true; toast(readable ? 'Could not save — storage full?' : 'This browser is blocking storage, so results will not be kept after closing.'); } }
+  return true;
+}
+/* Re-render the current page after outside changes, putting the cursor back in the same box */
+function rerenderKeepFocus() {
+  if (typeof render !== 'function' || document.body.classList.contains('bc')) return;
+  const a = document.activeElement; let sel = '', pos = null;
+  if (a && a.matches && a.matches('input, select, textarea') && a.closest('section.view')) {
+    sel = ['id', 'data-tid', 'data-f', 'data-pid', 'data-rank', 'data-team', 'data-players', 'data-info']
+      .filter(n => a.hasAttribute(n)).map(n => `[${n}="${CSS.escape(a.getAttribute(n))}"]`).join('');
+    try { pos = [a.selectionStart, a.selectionEnd]; } catch (e) {}
+  }
+  render();
+  const b = sel && document.querySelector('section.view:not([hidden]) ' + sel);
+  if (b) { b.focus(); try { if (pos && pos[0] != null) b.setSelectionRange(pos[0], pos[1]); } catch (e) {} }
 }
 const placePts = p => (p && p > 0) ? (+state.placePts[p - 1] || 0) : 0;
 
@@ -508,6 +534,7 @@ const VIEWS = ['overview', 'standings', 'fraggers', 'matches', 'teams', 'results
 const ADMIN = ['teams', 'results'];
 let view = 'overview';
 let stUpTo = null; // null = all matches
+let stUpToAt = 0;  // how many matches existed when an earlier-match view was picked
 let fragLimit = 20;
 function go(v) {
   if (location.hash.slice(1) !== v) { try { history.pushState(null, '', '#' + v); } catch (e) {} }
@@ -607,7 +634,7 @@ function renderOverview() {
 function renderStandings() {
   const v = $('#v-standings');
   if (!state.teams.length) { v.innerHTML = emptyState(); return; }
-  if (stUpTo != null && stUpTo >= state.matches.length) stUpTo = null;
+  if (stUpTo != null && (stUpTo >= state.matches.length || stUpToAt !== state.matches.length)) stUpTo = null;
   const { rows, count } = standings(stUpTo);
   v.innerHTML = `<div class="page-head"><div><div class="eyebrow">Leaderboard</div><h2>Overall Standings</h2><p>${esc(subtitle(count))}</p></div>
     <div class="tools">${uptoSelect()}<button class="btn sm primary" id="b-png">${ICON.download}Image</button><button class="btn sm" id="b-copy">${ICON.copy}WhatsApp</button><button class="btn sm" id="b-csv">${ICON.file}CSV</button></div></div>
@@ -619,7 +646,7 @@ function renderStandings() {
 function renderFraggers() {
   const v = $('#v-fraggers');
   if (!state.teams.length) { v.innerHTML = emptyState(); return; }
-  if (stUpTo != null && stUpTo >= state.matches.length) stUpTo = null;
+  if (stUpTo != null && (stUpTo >= state.matches.length || stUpToAt !== state.matches.length)) stUpTo = null;
   const ps = playerStats(stUpTo), mv = topFraggers(ps);
   const head = `<div class="page-head"><div><div class="eyebrow">Player stats</div><h2>Top Fraggers</h2><p>${esc(subtitle(ps.count))}</p></div>`;
   if (!ps.rows.length) {
@@ -668,9 +695,9 @@ function renderTeams() {
       <button class="btn primary" id="b-bulk">Add teams</button>
     </div>
     <div class="card"><h3 class="t">Scoring</h3>
-      <div class="row"><label class="field small"><span>Points per kill</span><input id="f-ppk" type="number" step="0.5" min="0" value="${state.ppk}"></label>
+      <div class="row"><label class="field small"><span>Points per kill</span><input id="f-ppk" type="text" inputmode="decimal" autocomplete="off" maxlength="4" value="${state.ppk}"></label>
         <button class="btn sm" id="b-std" style="align-self:flex-end">Reset to standard 10-6-5-4-3-2-1-1</button></div>
-      <div class="ptsgrid">${Array.from({ length: n }, (_, k) => `<label><span>Rank #${k + 1}</span><input type="number" min="0" step="1" data-rank="${k}" value="${state.placePts[k]}"></label>`).join('')}</div>
+      <div class="ptsgrid">${Array.from({ length: n }, (_, k) => `<label><span>Rank #${k + 1}</span><input type="text" inputmode="numeric" autocomplete="off" maxlength="3" data-rank="${k}" value="${state.placePts[k]}"></label>`).join('')}</div>
       <p class="help">Placement points by finishing rank. Ranks not shown get 0.<br>Tiebreakers: total points → chicken dinners → placement points → kills → better rank in the latest match.</p>
     </div>
   </div>`;
@@ -713,9 +740,13 @@ function loadLogo(file) {
 $('#v-teams').addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'f-name') { state.name = el.value; save(); chrome(); }
-  else if (el.id === 'f-ppk') { state.ppk = parseFloat(el.value) || 0; save(); }
+  else if (el.id === 'f-ppk') {
+    const clean = el.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
+    if (clean !== el.value) el.value = clean;
+    state.ppk = parseFloat(clean) || 0; save();
+  }
   else if (el.dataset.info) { state.info[el.dataset.info] = el.value; save(); }
-  else if (el.dataset.rank != null) { state.placePts[+el.dataset.rank] = parseFloat(el.value) || 0; save(); }
+  else if (el.dataset.rank != null) { state.placePts[+el.dataset.rank] = num(digitsOnly(el)) || 0; save(); }
   else if (el.dataset.team) { const t = state.teams.find(t => t.id === el.dataset.team); if (t) { t.name = el.value; save(); } }
 });
 $('#v-teams').addEventListener('change', e => {
@@ -776,11 +807,11 @@ function renderResults() {
       <div class="tw"><table class="entry"><thead><tr><th>#</th><th class="l">Team</th><th>Placement</th>${anyPl ? '<th class="l">Player kills</th>' : ''}<th>Team kills</th><th>Points</th></tr></thead><tbody>
       ${state.teams.map((t, i) => {
         const r = m.results[t.id] || {}, pls = t.players || [];
-        const pkCell = !anyPl ? '' : `<td class="l">${pls.length ? `<div class="pks">${pls.map(p => `<label class="pk"><span title="${esc(p.name)}">${esc(p.name)}</span><input type="number" inputmode="numeric" min="0" data-tid="${t.id}" data-f="pk" data-pid="${p.id}" value="${esc((r.pk || {})[p.id] ?? '')}" aria-label="${esc(p.name)} kills"></label>`).join('')}</div>` : '<span class="muted">No players added</span>'}</td>`;
+        const pkCell = !anyPl ? '' : `<td class="l">${pls.length ? `<div class="pks">${pls.map(p => `<label class="pk"><span title="${esc(p.name)}">${esc(p.name)}</span><input type="text" inputmode="numeric" autocomplete="off" maxlength="2" data-tid="${t.id}" data-f="pk" data-pid="${p.id}" value="${esc((r.pk || {})[p.id] ?? '')}" aria-label="${esc(p.name)} kills"></label>`).join('')}</div>` : '<span class="muted">No players added</span>'}</td>`;
         const killCell = pls.length ? `<td class="tk" data-tk="${t.id}">0</td>`
-          : `<td><input class="num" type="number" inputmode="numeric" min="0" data-tid="${t.id}" data-f="kills" value="${esc(r.kills ?? '')}" aria-label="${esc(t.name)} kills"></td>`;
+          : `<td><input class="num" type="text" inputmode="numeric" autocomplete="off" maxlength="2" data-tid="${t.id}" data-f="kills" value="${esc(r.kills ?? '')}" aria-label="${esc(t.name)} kills"></td>`;
         return `<tr data-row="${t.id}"><td class="dash">${i + 1}</td><td class="l"><div class="who">${avatar(t.name, 'sm')}<span class="who-n">${esc(t.name)}</span></div></td>
-        <td><input class="num" type="number" inputmode="numeric" min="1" max="${MAXR}" data-tid="${t.id}" data-f="place" value="${esc(r.place ?? '')}" aria-label="${esc(t.name)} placement"></td>
+        <td><input class="num" type="text" inputmode="numeric" autocomplete="off" maxlength="3" data-tid="${t.id}" data-f="place" value="${esc(r.place ?? '')}" aria-label="${esc(t.name)} placement"></td>
         ${pkCell}${killCell}<td class="pts" data-pts="${t.id}">–</td></tr>`; }).join('')}
       </tbody></table></div>
       <p class="help">Tip: press <b>Enter</b> to jump to the next box in the same column (for player kills it goes player by player, team by team). ${anyPl ? 'Team kills are added up automatically from the player kills.' : 'Add player names in Teams &amp; Setup to track each player\'s kills.'}</p>
@@ -812,6 +843,15 @@ function refreshMatchDerived() {
     if (seen[p].length > 1) errs.push(`Rank ${p} given to more than one team: ${seen[p].map(esc).join(', ')}`);
     if (p < 1 || p > MAXR) errs.push(`Rank ${p} is not valid`);
   });
+  // Numbers that are possible but very unlikely: usually a typo (e.g. placement typed into a kills box)
+  const warns = [];
+  state.teams.forEach(t => {
+    const r = m.results[t.id] || {}, p = num(r.place), k = teamKills(r);
+    if (p != null && p > N && p <= MAXR) warns.push(`${esc(t.name)} is rank ${p}, but there are only ${N} teams`);
+    if (k > 40) warns.push(`${esc(t.name)} has ${k} kills`);
+    (t.players || []).forEach(pl => { const v = num((r.pk || {})[pl.id]); if (v > 25) warns.push(`${esc(pl.name)} (${esc(t.name)}) has ${v} kills`); });
+  });
+  if (kills > 99) warns.push(`${kills} total kills is more than is possible in one lobby (99)`);
   const missing = []; for (let i = 1; i <= N; i++) if (!seen[i]) missing.push(i);
   const st = $('#mstatus');
   const done = entered === N && !errs.length;
@@ -819,7 +859,8 @@ function refreshMatchDerived() {
   st.innerHTML = `${done ? '✓ All placements entered' : `<b>${entered}/${N}</b> placements entered`} · ${kills} total kills`
     + (!done && entered && missing.length && missing.length <= 12 ? ` · missing ranks: ${missing.join(', ')}` : '')
     + (best ? ` · 🔥 Top fragger: <b>${esc(best.n)}</b> (${esc(best.t)}) with ${best.k} kills` : '')
-    + errs.map(e => `<span class="err">⚠ ${e}</span>`).join('');
+    + errs.map(e => `<span class="err">⚠ ${e}</span>`).join('')
+    + warns.map(w => `<span class="warn">Please check: ${w}</span>`).join('');
 }
 $('#v-results').addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
@@ -839,11 +880,17 @@ $('#v-results').addEventListener('click', e => {
 $('#v-results').addEventListener('change', e => {
   if (e.target.id === 'f-map') { state.matches[state.cur].map = e.target.value; save(); renderResults(); }
 });
+/* Keep only digits in a score box (typing, pasting "5 kills", etc.) */
+function digitsOnly(el) {
+  const clean = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  if (clean !== el.value) el.value = clean;
+  return clean;
+}
 $('#v-results').addEventListener('input', e => {
   const el = e.target; if (!el.dataset.tid) return;
   const m = state.matches[state.cur]; if (!m) return;
   const r = m.results[el.dataset.tid] || (m.results[el.dataset.tid] = {});
-  const v = el.value.trim();
+  const v = digitsOnly(el);
   if (el.dataset.f === 'pk') {
     r.pk = r.pk || {};
     if (v === '') delete r.pk[el.dataset.pid]; else r.pk[el.dataset.pid] = v;
@@ -852,11 +899,13 @@ $('#v-results').addEventListener('input', e => {
   if (!r.place && !r.kills && !r.pk) delete m.results[el.dataset.tid];
   save(); refreshMatchDerived();
 });
+/* Enter / ↓ = next box in the same column, Shift+Enter / ↑ = previous. Never changes a value. */
 $('#v-results').addEventListener('keydown', e => {
-  const el = e.target; if (e.key !== 'Enter' || !el.dataset.tid) return;
+  const el = e.target; if (!el.dataset.tid || !['Enter', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
   e.preventDefault();
   const list = [...document.querySelectorAll(`#v-results input[data-f=${el.dataset.f}]`)];
-  const next = list[list.indexOf(el) + (e.shiftKey ? -1 : 1)];
+  const back = e.key === 'ArrowUp' || (e.key === 'Enter' && e.shiftKey);
+  const next = list[list.indexOf(el) + (back ? -1 : 1)];
   if (next) { next.focus(); next.select(); }
 });
 
@@ -962,7 +1011,7 @@ function downloadCsv() {
 }
 ['v-standings', 'v-fraggers'].forEach(id => {
   $('#' + id).addEventListener('change', e => {
-    if (e.target.id === 'f-upto') { stUpTo = e.target.value === 'all' ? null : +e.target.value; render(); }
+    if (e.target.id === 'f-upto') { stUpTo = e.target.value === 'all' ? null : +e.target.value; stUpToAt = state.matches.length; render(); }
     if (e.target.id === 'f-flimit') { fragLimit = +e.target.value; render(); }
   });
   $('#' + id).addEventListener('click', e => {
@@ -1067,7 +1116,12 @@ if (params.get('view') === 'broadcast') {
   window.addEventListener('hashchange', () => show());
   window.addEventListener('popstate', () => show());
   // Keep public pages in sync when results are entered in another tab
-  window.addEventListener('storage', e => { if (e.key === KEY && !ADMIN.includes(view)) { state = load(); render(); } });
+  window.addEventListener('storage', e => {
+    if (e.key !== KEY) return;
+    state = load();
+    try { lastRaw = localStorage.getItem(KEY); } catch (err) {}
+    rerenderKeepFocus();
+  });
   show();
 }
 </script>
